@@ -1510,3 +1510,34 @@ test("a carried subschema that references $defs is dropped rather than emitted d
   });
   expect(z.toJSONSchema(nested)).not.toHaveProperty("contains");
 });
+
+test("fromJSONSchema rejects non-array or non-string required", () => {
+  expect(() =>
+    fromJSONSchema({
+      type: "object",
+      properties: { name: { type: "string" } },
+      required: null as any,
+    })
+  ).toThrow(/required/);
+  expect(() =>
+    fromJSONSchema({
+      type: "object",
+      properties: { name: { type: "string" } },
+      required: "name" as any,
+    })
+  ).toThrow(/required/);
+  expect(() =>
+    fromJSONSchema({
+      type: "object",
+      properties: { name: { type: "string" } },
+      required: [123] as any,
+    })
+  ).toThrow(/required/);
+  expect(() =>
+    fromJSONSchema({
+      type: "object",
+      properties: { name: { type: "string" } },
+      required: [],
+    })
+  ).not.toThrow();
+});

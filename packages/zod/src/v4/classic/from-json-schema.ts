@@ -409,6 +409,12 @@ function convertBaseSchema(schema: JSONSchema.JSONSchema, ctx: ConversionContext
   if (schema.dependentSchemas !== undefined || schema.dependentRequired !== undefined) {
     throw new Error("dependentSchemas and dependentRequired are not supported");
   }
+  if (
+    schema.required !== undefined &&
+    (!Array.isArray(schema.required) || schema.required.some((k) => typeof k !== "string"))
+  ) {
+    throw new Error('Invalid JSON Schema: "required" must be an array of strings');
+  }
 
   // Handle $ref
   if (schema.$ref) {
